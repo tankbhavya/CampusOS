@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusOS — All-in-One Student Hub</title>
+  <script>
+    // Apply saved theme immediately to prevent flash of wrong theme
+    (function () {
+      try {
+        var saved = localStorage.getItem("campusos_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-mesh: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 45%),
+                 radial-gradient(at 50% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --surface-hover: rgba(241, 245, 249, 0.96);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(99, 102, 241, 0.35);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+      --accent-soft: rgba(99, 102, 241, 0.12);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+      --glow: 0 0 24px rgba(99, 102, 241, 0.18);
+      --radius: 18px;
+      --sidebar-w: 260px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #070b14;
+      --bg-mesh: radial-gradient(at 10% 10%, rgba(99, 102, 241, 0.18) 0px, transparent 48%),
+                 radial-gradient(at 90% 15%, rgba(6, 182, 212, 0.14) 0px, transparent 45%),
+                 radial-gradient(at 50% 90%, rgba(139, 92, 246, 0.12) 0px, transparent 50%);
+      --surface: rgba(17, 24, 39, 0.74);
+      --surface-solid: #111827;
+      --surface-hover: rgba(30, 41, 59, 0.88);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(129, 140, 248, 0.45);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #22d3ee 100%);
+      --accent-soft: rgba(129, 140, 248, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.5);
+      --glow: 0 0 28px rgba(99, 102, 241, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Accessible visually-hidden input (still keyboard-focusable) */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Scroll margin so sticky topbar doesn't cover anchor headings */
+    section[id] { scroll-margin-top: 88px; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 40;
+      overflow-y: auto;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em;
+      padding: 2px 8px 14px; color: var(--text);
+    }
+
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--accent-grad); color: #fff;
+      display: grid; place-items: center;
+      font-size: 1.05rem; font-weight: 900; box-shadow: var(--glow);
+    }
+
+    .nav-label {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); padding: 0 12px 4px;
+    }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: 12px;
+      color: var(--text-muted); text-decoration: none;
+      font-size: 0.92rem; font-weight: 600;
+      transition: all 0.18s ease; border: 1px solid transparent; cursor: pointer;
+    }
+    .nav-link:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-link.active {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.12);
+    }
+
+    .backup-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .backup-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .backup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-mini {
+      background: var(--surface-hover); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 8px; border-radius: 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      text-align: center; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-mini:hover { border-color: var(--accent); }
+    label.btn-mini:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .sidebar-card {
+      background: var(--accent-grad); color: #fff;
+      padding: 14px; border-radius: 14px;
+      font-size: 0.78rem; line-height: 1.45; box-shadow: var(--glow);
+    }
+    .sidebar-card strong { display: block; font-size: 0.86rem; margin-bottom: 3px; }
+
+    .main-wrap { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-height: 100vh; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .menu-btn {
+      display: none; background: var(--surface-hover); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; width: 38px; height: 38px;
+      cursor: pointer; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+
+    .greeting {
+      font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      background: none; border: none; color: inherit; font-family: inherit; text-align: left;
+    }
+
+    .greeting-name {
+      background: var(--accent-grad); -webkit-background-clip: text; background-clip: text;
+      color: transparent; border-bottom: 1.5px dashed var(--accent);
+    }
+
+    .greeting-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .pomo-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pomo-pill.visible { display: flex; }
+
+    .theme-btn {
+      background: var(--surface-hover); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 15px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; transition: all 0.2s ease;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+    .content {
+      padding: 28px; max-width: 1180px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 30px;
+    }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .section-title { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .section-pill {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+
+    .stat-card, .tool-card, .todo-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .stat-card { padding: 22px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+    .stat-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-grad); opacity: 0.85; }
+    .stat-card:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: var(--shadow), var(--glow); }
+
+    .stat-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .stat-value-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .stat-value { font-size: 2.1rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+
+    .stat-input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.8rem; font-weight: 600;
+      max-width: 145px; outline: none;
+    }
+    .stat-input:focus { border-color: var(--accent); }
+
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent-grad); transition: width 0.35s ease; }
+
+    .stat-hint { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    .status-good { color: var(--success); }
+    .status-warn { color: var(--warning); }
+    .status-bad  { color: var(--danger); }
+
+    .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .tool-card { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .tool-card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: var(--shadow), var(--glow); }
+
+    .tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .tool-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--accent-soft); border: 1px solid var(--border-strong);
+      display: grid; place-items: center; font-size: 1.45rem; flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .tool-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .tool-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; flex: 1; }
+
+    .tool-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 700;
+      text-decoration: none; background: var(--accent-grad); color: #fff;
+      border: none; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .tool-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35); }
+
+    .todo-card { padding: 22px; }
+    .todo-form { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .todo-input, .form-input, .form-select, .form-textarea {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 13px; border-radius: 10px; font-size: 0.88rem; outline: none; font-family: inherit;
+      width: 100%; min-width: 0;
+    }
+    .form-textarea { resize: vertical; min-height: 68px; }
+    .todo-input { flex: 1; min-width: 180px; width: auto; padding: 12px 15px; border-radius: 12px; }
+    .todo-input:focus, .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+
+    .todo-add-btn {
+      background: var(--accent-grad); color: #fff; border: none; border-radius: 12px;
+      padding: 12px 20px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .todo-add-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(99, 102, 241, 0.32); }
+
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .todo-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .todo-item:hover { border-color: var(--border-strong); }
+    .todo-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6366f1; cursor: pointer; flex-shrink: 0; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--text-muted); }
+    .todo-text { flex: 1; font-size: 0.9rem; font-weight: 500; word-break: break-word; }
+    .todo-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 2px 8px; border-radius: 8px; }
+    .todo-del:hover { color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .empty-state { text-align: center; color: var(--text-muted); font-size: 0.88rem; padding: 16px 0; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .modal-box.wide { max-width: 1040px; }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title { font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-close {
+      background: var(--surface-hover); border: 1px solid var(--border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 10px; font-size: 1.2rem; cursor: pointer;
+    }
+    .modal-close:hover { border-color: var(--danger); color: var(--danger); }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .result-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-big { font-size: 2rem; font-weight: 900; background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .result-sub { font-size: 0.86rem; color: var(--text); margin-top: 6px; line-height: 1.45; }
+    .warn-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--warning);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .sub-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sub-card-title { font-weight: 700; font-size: 0.95rem; }
+
+    .att-header-row {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 0.7fr 0.7fr auto;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 0 10px;
+    }
+    .row-item {
+      display: grid;
+      grid-template-columns: 1.6fr 0.7fr 0.8fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .att-row {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 0.7fr 0.7fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .att-field-wrap { display: contents; }
+    .mobile-lbl { display: none; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .att-meta-row {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .att-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--border-strong); }
+
+    .timer-display {
+      font-size: 4rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-align: center;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 8px 0;
+    }
+
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .btn-sec {
+      background: var(--surface-hover); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+    .btn-sec:hover { border-color: var(--accent); }
+    .btn-danger { color: var(--danger); }
+
+    /* Resume Live Preview */
+    .resume-split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .resume-preview {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      font-family: "Segoe UI", Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 460px;
+    }
+    .resume-preview h1 { font-size: 1.45rem; color: #1e1b4b; margin-bottom: 2px; }
+    .resume-preview .rp-role { font-size: 0.9rem; font-weight: 700; color: #4338ca; margin-bottom: 4px; }
+    .resume-preview .rp-meta { font-size: 0.76rem; color: #475569; margin-bottom: 14px; }
+    .resume-preview h2 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #4338ca; border-bottom: 2px solid #6366f1; padding-bottom: 3px; margin: 14px 0 6px;
+    }
+    .resume-preview p, .resume-preview li { font-size: 0.82rem; color: #1e293b; }
+    .resume-preview ul { padding-left: 18px; }
+    .rp-chip {
+      display: inline-block; background: #e0e7ff; color: #3730a3;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; margin: 2px 4px 2px 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); z-index: 35; }
+
+    @media (max-width: 980px) {
+      .stats-grid, .tools-grid { grid-template-columns: repeat(2, 1fr); }
+      .resume-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .menu-btn { display: flex; }
+      .stats-grid, .tools-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .att-header-row { display: none; }
+      .att-row, .row-item { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .att-field-wrap { display: flex; flex-direction: column; gap: 3px; }
+      .mobile-lbl { display: block; }
+      .content { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+      .todo-form { flex-direction: column; }
+      .todo-input { width: 100%; }
+    }
+
+    /* Fixed Print Styles: only hide dashboard when explicitly printing Resume */
+    @media print {
+      body.printing-resume > *:not(#toolModal) { display: none !important; }
+      body.printing-resume { background: #fff !important; display: block !important; }
+      body.printing-resume #toolModal {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 0 !important;
+      }
+      body.printing-resume .modal-box {
+        max-width: none !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      body.printing-resume .modal-header,
+      body.printing-resume .resume-split > :first-child { display: none !important; }
+      body.printing-resume .modal-body { padding: 0 !important; overflow: visible !important; }
+      body.printing-resume .resume-split { display: block !important; }
+      body.printing-resume #resumePrintArea {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 20px !important;
+        min-height: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body.printing-resume .rp-chip {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">C</div>
+      <span>CampusOS</span>
+    </div>
+    <div class="nav-label">Menu</div>
+    <ul class="nav-list">
+      <li><a class="nav-link active" href="#top">&#9889; Dashboard</a></li>
+      <li><a class="nav-link" href="#tools-section">&#128736;&#65039; All 6 Tools</a></li>
+      <li><a class="nav-link" href="#todo-section">&#9989; Quick To-Do</a></li>
+    </ul>
+
+    <div class="backup-box">
+      <div class="backup-title">Data Backup</div>
+      <div class="backup-btns">
+        <button class="btn-mini" id="exportDataBtn" type="button">&#8595; Export</button>
+        <label class="btn-mini" style="cursor:pointer;">
+          &#8593; Import
+          <input type="file" id="importDataInput" accept="application/json" class="sr-only" />
+        </label>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <strong>Built for Every Year</strong>
+      1st to 4th year ready. Runs locally with full save &amp; validated JSON backup.
+    </div>
+  </aside>
+
+  <div class="main-wrap" id="top">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle Menu">&#9776;</button>
+        <div>
+          <button class="greeting" id="greetingClick" type="button" title="Click to edit your profile" aria-label="Edit student profile">
+            Welcome back, <span class="greeting-name" id="userName">Student</span>!
+          </button>
+          <div class="greeting-sub" id="profileSub"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="pomo-pill" id="pomoTopPill" type="button" title="Open Pomodoro Timer" aria-label="Open Pomodoro Timer">
+          <span>&#127813;</span>
+          <span id="pomoTopTime">25:00</span>
+        </button>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode">
+          <span id="themeIcon">&#9728;&#65039;</span>
+          <span id="themeLabel">Light Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section>
+        <div class="section-header">
+          <div class="section-title">Quick Stats</div>
+          <span class="section-pill">Live</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Overall Attendance</span>
+            <div class="stat-value-row">
+              <span class="stat-value" id="attendanceDisplay">--%</span>
+              <button class="btn-mini" type="button" onclick="openTool('attendance')">Manage</button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="attendanceBar" style="width: 0%;"></div>
+            </div>
+            <span class="stat-hint" id="attendanceHint">Add subjects in Attendance Calculator</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Next Exam</span>
+            <div class="stat-value-row">
+              <span class="stat-value" id="examDaysDisplay">--</span>
+              <input class="stat-input" type="date" id="examDateInput" aria-label="Next exam date" />
+            </div>
+            <span class="stat-hint" id="examHint">Pick an exam date</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Tasks Done Today</span>
+            <div class="stat-value-row">
+              <span class="stat-value" id="tasksDoneDisplay">0/0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="tasksBar" style="width: 0%;"></div>
+            </div>
+            <span class="stat-hint" id="tasksHint">Add a task below to get started</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tools-section">
+        <div class="section-header">
+          <div class="section-title">My Tools</div>
+          <span class="section-pill">6 Active</span>
+        </div>
+        <div class="tools-grid" id="toolsGrid"></div>
+      </section>
+
+      <section id="todo-section">
+        <div class="section-header">
+          <div class="section-title">Quick To-Do</div>
+          <span class="section-pill" id="todoBadge">0 Tasks</span>
+        </div>
+        <div class="todo-card">
+          <form class="todo-form" id="todoForm">
+            <input class="todo-input" type="text" id="todoInput" placeholder="Add a study task, assignment, or reminder..." aria-label="New task" required />
+            <button class="todo-add-btn" type="submit">+ Add Task</button>
+          </form>
+          <ul class="todo-list" id="todoList"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tool Modal -->
+  <div class="modal-backdrop" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Tool</div>
+        <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const TOOLS_CONFIG = [
+      { id: "attendance", name: "Attendance Calculator", desc: "Track attendance per subject with custom target % and exact bunk/attend math.", icon: "&#128202;" },
+      { id: "resume", name: "Resume & Biodata Generator", desc: "Live A4 preview with Education, Skills, Projects & Experience — clean PDF export.", icon: "&#128196;" },
+      { id: "sgpa", name: "SGPA & CGPA Calculator", desc: "Save multiple semesters, track credits, and compute cumulative CGPA.", icon: "&#127891;" },
+      { id: "syllabus", name: "Syllabus Tracker", desc: "Organize chapters and units by subject with live completion bars.", icon: "&#9200;" },
+      { id: "compressor", name: "Offline Image Compressor", desc: "Hit exact Under 50 KB / 100 KB / 200 KB targets with white background fill.", icon: "&#128444;&#65039;" },
+      { id: "pomodoro", name: "Pomodoro Study Timer", desc: "Drift-free 25/5/50m focus timer that persists across page reloads.", icon: "&#127813;" }
+    ];
+
+    const STORE_KEYS = {
+      theme: "campusos_theme",
+      profile: "campusos_profile",
+      examDate: "campusos_exam_date",
+      todos: "campusos_todos",
+      attendanceSubjects: "campusos_att_subjects",
+      semesters: "campusos_semesters",
+      cgpaMult: "campusos_cgpa_mult",
+      syllabusGroups: "campusos_syllabus_groups",
+      resume: "campusos_resume",
+      pomo: "campusos_pomodoro"
+    };
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (err) {
+        console.warn("Storage write failed:", err);
+        return false;
+      }
+    }
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed === null ? fallback : parsed;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      return safeSet(key, JSON.stringify(val));
+    }
+
+    // Clamp helper for numeric inputs
+    function clampNum(val, min, max, fallback) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n)) return fallback;
+      if (min !== null && n < min) return min;
+      if (max !== null && n > max) return max;
+      return n;
+    }
+
+    // Theme
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function applyTheme(theme) {
+      const valid = theme === "light" ? "light" : "dark";
+      htmlEl.setAttribute("data-theme", valid);
+      safeSet(STORE_KEYS.theme, valid);
+      themeIcon.innerHTML = valid === "dark" ? "&#9728;&#65039;" : "&#127769;";
+      themeLabel.textContent = valid === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    applyTheme(localStorage.getItem(STORE_KEYS.theme) || "dark");
+    themeToggle.addEventListener("click", () => applyTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+    // Mobile Sidebar
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    function toggleSidebar(force) {
+      const open = force !== undefined ? force : !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", open);
+      overlay.classList.toggle("open", open);
+    }
+    document.getElementById("menuBtn").addEventListener("click", () => toggleSidebar());
+    overlay.addEventListener("click", () => toggleSidebar(false));
+    document.querySelectorAll(".nav-link").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+        link.classList.add("active");
+        toggleSidebar(false);
+      });
+    });
+
+    // Profile
+    let profile = readJSON(STORE_KEYS.profile, { name: "Student", course: "", year: "" });
+    if (typeof profile !== "object" || Array.isArray(profile)) profile = { name: "Student", course: "", year: "" };
+    const userNameEl = document.getElementById("userName");
+    const profileSubEl = document.getElementById("profileSub");
+
+    function renderProfileHeader() {
+      userNameEl.textContent = profile.name || "Student";
+      const dateStr = new Date().toLocaleDateString("en-IN", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+      const extra = [profile.course, profile.year].filter(Boolean).join(" • ");
+      profileSubEl.textContent = extra ? `${extra} — ${dateStr}` : dateStr;
+    }
+    renderProfileHeader();
+
+    document.getElementById("greetingClick").addEventListener("click", () => openProfileModal());
+
+    function openProfileModal() {
+      modalBox.classList.remove("wide");
+      modalTitle.innerHTML = "&#128100; Student Profile";
+      modalBody.innerHTML = `
+        <form id="pfForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field"><label for="pfName">Your Name</label><input class="form-input" id="pfName" value="${esc(profile.name)}" placeholder="e.g., Alex" /></div>
+          <div class="grid-2">
+            <div class="field"><label for="pfCourse">Course / Branch</label><input class="form-input" id="pfCourse" value="${esc(profile.course)}" placeholder="e.g., B.Tech CSE, BCA, BBA" /></div>
+            <div class="field">
+              <label for="pfYear">Year</label>
+              <select class="form-select" id="pfYear">
+                <option value="">Select year</option>
+                ${["1st Year","2nd Year","3rd Year","4th Year","Postgraduate"].map(y => `<option value="${y}" ${profile.year === y ? "selected" : ""}>${y}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <button class="tool-btn" type="submit">Save Profile</button>
+        </form>
+      `;
+      toolModal.classList.add("open");
+      document.getElementById("pfForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        profile = {
+          name: document.getElementById("pfName").value.trim() || "Student",
+          course: document.getElementById("pfCourse").value.trim(),
+          year: document.getElementById("pfYear").value
+        };
+        writeJSON(STORE_KEYS.profile, profile);
+        renderProfileHeader();
+        closeModal();
+      });
+      document.getElementById("pfName").focus();
+    }
+
+    // Export / Import JSON Backup with Schema Validation
+    function isValidBackupValue(key, rawStr) {
+      if (typeof rawStr !== "string") return false;
+      if (key === STORE_KEYS.theme) return rawStr === "dark" || rawStr === "light";
+      if (key === STORE_KEYS.examDate) return rawStr === "" || /^\d{4}-\d{2}-\d{2}$/.test(rawStr);
+      if (key === STORE_KEYS.cgpaMult) {
+        const n = parseFloat(rawStr);
+        return Number.isFinite(n) && n > 0 && n <= 20;
+      }
+      try {
+        const parsed = JSON.parse(rawStr);
+        if (key === STORE_KEYS.profile || key === STORE_KEYS.resume || key === STORE_KEYS.pomo) {
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed);
+        }
+        if ([STORE_KEYS.todos, STORE_KEYS.attendanceSubjects, STORE_KEYS.semesters, STORE_KEYS.syllabusGroups].includes(key)) {
+          return Array.isArray(parsed);
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    }
+
+    document.getElementById("exportDataBtn").addEventListener("click", () => {
+      const data = {};
+      Object.values(STORE_KEYS).forEach(k => {
+        const val = localStorage.getItem(k);
+        if (val !== null) data[k] = val;
+      });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `campusos-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importDataInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            alert("Invalid backup file format.");
+            return;
+          }
+          const allowed = new Set(Object.values(STORE_KEYS));
+          let importedCount = 0;
+          Object.entries(parsed).forEach(([k, v]) => {
+            if (allowed.has(k) && isValidBackupValue(k, v)) {
+              safeSet(k, v);
+              importedCount++;
+            }
+          });
+          if (importedCount === 0) {
+            alert("No valid CampusOS data found in this backup file.");
+            return;
+          }
+          alert(`Restored ${importedCount} item(s). Reloading...`);
+          location.reload();
+        } catch {
+          alert("Could not parse JSON backup file.");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Attendance Dashboard Summary (Fixed 0/0 state)
+    const attDisplay = document.getElementById("attendanceDisplay");
+    const attBar = document.getElementById("attendanceBar");
+    const attHint = document.getElementById("attendanceHint");
+
+    function updateAttendanceDashboard() {
+      const rawList = readJSON(STORE_KEYS.attendanceSubjects, []);
+      const list = Array.isArray(rawList) ? rawList : [];
+      attDisplay.classList.remove("status-good", "status-warn", "status-bad");
+      if (!list.length) {
+        attDisplay.textContent = "--%";
+        attBar.style.width = "0%";
+        attHint.textContent = "Click Manage to add your subjects";
+        return;
+      }
+      const totalPresent = list.reduce((a, s) => a + clampNum(s.present, 0, null, 0), 0);
+      const totalClasses = list.reduce((a, s) => a + clampNum(s.total, 0, null, 0), 0);
+      if (totalClasses === 0) {
+        attDisplay.textContent = "--%";
+        attBar.style.width = "0%";
+        attHint.textContent = `${list.length} subject(s) added — no classes logged yet`;
+        return;
+      }
+      const avg = (totalPresent / totalClasses) * 100;
+      attDisplay.textContent = avg.toFixed(1) + "%";
+      attBar.style.width = Math.min(100, Math.max(0, avg)) + "%";
+      const hasInvalid = list.some(s => (Number(s.present) || 0) > (Number(s.total) || 0));
+      if (hasInvalid) {
+        attDisplay.classList.add("status-warn");
+        attHint.textContent = "Check subjects where Attended > Total";
+        return;
+      }
+      const activeSubs = list.filter(s => (Number(s.total) || 0) > 0);
+      const belowTarget = activeSubs.filter(s => {
+        const p = clampNum(s.present, 0, null, 0);
+        const t = clampNum(s.total, 0, null, 0);
+        const targetPct = clampNum(s.target, 1, 100, 75);
+        return (p / t) * 100 + 1e-9 < targetPct;
+      }).length;
+      if (belowTarget === 0) {
+        attDisplay.classList.add("status-good");
+        attHint.textContent = `All ${activeSubs.length} active subject(s) at or above target`;
+      } else {
+        attDisplay.classList.add(avg >= 65 ? "status-warn" : "status-bad");
+        attHint.textContent = `${belowTarget} subject(s) below target %`;
+      }
+    }
+    updateAttendanceDashboard();
+
+    // Exam Stat (using Math.round for DST safety)
+    const examDisplay = document.getElementById("examDaysDisplay");
+    const examInput = document.getElementById("examDateInput");
+    const examHint = document.getElementById("examHint");
+
+    function renderExamDate(dateStr) {
+      if (!dateStr) { examDisplay.textContent = "--"; examHint.textContent = "Pick an exam date"; return; }
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + "T00:00:00");
+      if (isNaN(target.getTime())) { examDisplay.textContent = "--"; examHint.textContent = "Invalid date"; return; }
+      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        examDisplay.textContent = diffDays + (diffDays === 1 ? " day" : " days");
+        examHint.textContent = "Until " + target.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      } else if (diffDays === 0) { examDisplay.textContent = "Today"; examHint.textContent = "All the best!"; }
+      else { examDisplay.textContent = "Done"; examHint.textContent = Math.abs(diffDays) + " day(s) ago"; }
+    }
+    examInput.value = localStorage.getItem(STORE_KEYS.examDate) || "";
+    renderExamDate(examInput.value);
+    examInput.addEventListener("change", () => {
+      safeSet(STORE_KEYS.examDate, examInput.value);
+      renderExamDate(examInput.value);
+    });
+
+    // Tools Grid
+    const toolsGrid = document.getElementById("toolsGrid");
+    TOOLS_CONFIG.forEach(tool => {
+      const card = document.createElement("div");
+      card.className = "tool-card";
+      card.innerHTML = `
+        <div class="tool-header">
+          <div class="tool-icon" aria-hidden="true">${tool.icon}</div>
+          <span class="badge">Live</span>
+        </div>
+        <div class="tool-name">${esc(tool.name)}</div>
+        <div class="tool-desc">${esc(tool.desc)}</div>
+        <button class="tool-btn" type="button" onclick="openTool('${tool.id}')">Open Tool &#8594;</button>
+      `;
+      toolsGrid.appendChild(card);
+    });
+
+    // Quick To-Do (Scoped with completedDate for accurate "Tasks Done Today")
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+    const tasksDoneDisplay = document.getElementById("tasksDoneDisplay");
+    const tasksBar = document.getElementById("tasksBar");
+    const tasksHint = document.getElementById("tasksHint");
+    const todoBadge = document.getElementById("todoBadge");
+    let rawTodos = readJSON(STORE_KEYS.todos, []);
+    let todos = Array.isArray(rawTodos) ? rawTodos : [];
+
+    function saveTodos() { writeJSON(STORE_KEYS.todos, todos); }
+    function renderTodos() {
+      todoList.innerHTML = "";
+      if (todos.length === 0) {
+        todoList.innerHTML = `<li class="empty-state">No tasks yet. Add one above!</li>`;
+      } else {
+        todos.forEach((todo, idx) => {
+          const li = document.createElement("li");
+          li.className = "todo-item" + (todo.done ? " done" : "");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!todo.done;
+          cb.setAttribute("aria-label", `Mark "${todo.text}" as ${todo.done ? "incomplete" : "complete"}`);
+          cb.addEventListener("change", () => {
+            todos[idx].done = cb.checked;
+            todos[idx].doneDate = cb.checked ? todayKey() : null;
+            saveTodos();
+            renderTodos();
+          });
+          const span = document.createElement("span");
+          span.className = "todo-text"; span.textContent = todo.text;
+          const del = document.createElement("button");
+          del.className = "todo-del";
+          del.type = "button";
+          del.setAttribute("aria-label", `Delete task "${todo.text}"`);
+          del.innerHTML = "&times;";
+          del.addEventListener("click", () => { todos.splice(idx, 1); saveTodos(); renderTodos(); });
+          li.append(cb, span, del);
+          todoList.appendChild(li);
+        });
+      }
+      const today = todayKey();
+      const activeDoneToday = todos.filter(t => t.done && (!t.doneDate || t.doneDate === today)).length;
+      const openCount = todos.filter(t => !t.done).length;
+      const denom = activeDoneToday + openCount;
+      const pct = denom ? Math.round((activeDoneToday / denom) * 100) : 0;
+      tasksDoneDisplay.textContent = `${activeDoneToday}/${denom}`;
+      tasksBar.style.width = pct + "%";
+      todoBadge.textContent = `${todos.length} ${todos.length === 1 ? "Task" : "Tasks"}`;
+      tasksHint.textContent = denom === 0 ? "Add a task below to get started" : openCount === 0 ? "All tasks completed!" : `${openCount} remaining`;
+    }
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (!text) return;
+      todos.unshift({ text, done: false, doneDate: null });
+      todoInput.value = "";
+      saveTodos();
+      renderTodos();
+    });
+    renderTodos();
+
+    // ================= DRIFT-FREE PERSISTENT POMODORO STATE =================
+    const savedPomo = readJSON(STORE_KEYS.pomo, null);
+    const pomoState = {
+      interval: null,
+      timeLeft: savedPomo && Number.isFinite(savedPomo.timeLeft) ? savedPomo.timeLeft : 25 * 60,
+      duration: savedPomo && Number.isFinite(savedPomo.duration) ? savedPomo.duration : 25 * 60,
+      mode: savedPomo && typeof savedPomo.mode === "string" ? savedPomo.mode : "Focus",
+      running: false,
+      endTime: savedPomo && Number.isFinite(savedPomo.endTime) ? savedPomo.endTime : null
+    };
+
+    function persistPomo() {
+      writeJSON(STORE_KEYS.pomo, {
+        timeLeft: pomoState.timeLeft,
+        duration: pomoState.duration,
+        mode: pomoState.mode,
+        running: pomoState.running,
+        endTime: pomoState.endTime
+      });
+    }
+
+    const pomoTopPill = document.getElementById("pomoTopPill");
+    const pomoTopTime = document.getElementById("pomoTopTime");
+    pomoTopPill.addEventListener("click", () => openTool("pomodoro"));
+
+    function formatTime(sec) {
+      const safeSec = Math.max(0, Math.ceil(sec));
+      const m = String(Math.floor(safeSec / 60)).padStart(2, "0");
+      const s = String(safeSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function syncPomodoroUI() {
+      const formatted = formatTime(pomoState.timeLeft);
+      pomoTopTime.textContent = formatted;
+      pomoTopPill.classList.toggle("visible", pomoState.running || pomoState.timeLeft !== pomoState.duration);
+      const modalDisp = document.getElementById("pomoTime");
+      if (modalDisp) modalDisp.textContent = formatted;
+      const modalMode = document.getElementById("pomoModeLabel");
+      if (modalMode) modalMode.textContent = pomoState.mode + (pomoState.running ? " • Running" : " • Paused");
+    }
+
+    function tickPomodoro() {
+      if (!pomoState.running || !pomoState.endTime) return;
+      const remaining = Math.ceil((pomoState.endTime - Date.now()) / 1000);
+      if (remaining > 0) {
+        pomoState.timeLeft = remaining;
+        syncPomodoroUI();
+      } else {
+        clearInterval(pomoState.interval);
+        pomoState.interval = null;
+        pomoState.running = false;
+        pomoState.endTime = null;
+        pomoState.timeLeft = 0;
+        persistPomo();
+        syncPomodoroUI();
+        setTimeout(() => alert(`${pomoState.mode} session complete!`), 50);
+      }
+    }
+
+    function startPomodoro() {
+      if (pomoState.running) return;
+      // Fix restart-at-00:00 bug
+      if (pomoState.timeLeft <= 0) {
+        pomoState.timeLeft = pomoState.duration;
+      }
+      pomoState.running = true;
+      pomoState.endTime = Date.now() + pomoState.timeLeft * 1000;
+      persistPomo();
+      pomoState.interval = setInterval(tickPomodoro, 500);
+      syncPomodoroUI();
+    }
+
+    function pausePomodoro() {
+      if (pomoState.running && pomoState.endTime) {
+        pomoState.timeLeft = Math.max(0, Math.ceil((pomoState.endTime - Date.now()) / 1000));
+      }
+      clearInterval(pomoState.interval);
+      pomoState.interval = null;
+      pomoState.running = false;
+      pomoState.endTime = null;
+      persistPomo();
+      syncPomodoroUI();
+    }
+
+    function setPomodoroMode(mode, minutes) {
+      pausePomodoro();
+      pomoState.mode = mode;
+      pomoState.duration = minutes * 60;
+      pomoState.timeLeft = minutes * 60;
+      persistPomo();
+      syncPomodoroUI();
+    }
+
+    // Resume timer across page reload if it was running
+    if (savedPomo && savedPomo.running && savedPomo.endTime) {
+      const rem = Math.ceil((savedPomo.endTime - Date.now()) / 1000);
+      if (rem > 0) {
+        pomoState.timeLeft = rem;
+        pomoState.running = true;
+        pomoState.endTime = savedPomo.endTime;
+        pomoState.interval = setInterval(tickPomodoro, 500);
+      } else {
+        pomoState.timeLeft = 0;
+        pomoState.running = false;
+        pomoState.endTime = null;
+        persistPomo();
+      }
+    }
+    syncPomodoroUI();
+
+    // ================= MODAL =================
+    const toolModal = document.getElementById("toolModal");
+    const modalBox = document.getElementById("modalBox");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+
+    function closeModal() {
+      toolModal.classList.remove("open");
+      modalBox.classList.remove("wide");
+    }
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    toolModal.addEventListener("click", (e) => { if (e.target === toolModal) closeModal(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && toolModal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    function openTool(id) {
+      const tool = TOOLS_CONFIG.find(t => t.id === id);
+      if (!tool) return;
+      modalBox.classList.toggle("wide", id === "resume");
+      modalTitle.innerHTML = `${tool.icon} ${esc(tool.name)}`;
+      toolModal.classList.add("open");
+
+      if (id === "attendance") renderAttendanceTool();
+      else if (id === "resume") renderResumeTool();
+      else if (id === "sgpa") renderSgpaTool();
+      else if (id === "syllabus") renderSyllabusTool();
+      else if (id === "compressor") renderCompressorTool();
+      else if (id === "pomodoro") renderPomodoroTool();
+    }
+
+    // 1. Per-Subject Attendance Calculator (Fixed float precision, 100% target, clamping)
+    function renderAttendanceTool() {
+      let rawSubjects = readJSON(STORE_KEYS.attendanceSubjects, []);
+      let subjects = Array.isArray(rawSubjects) && rawSubjects.length
+        ? rawSubjects
+        : [{ name: "Subject 1", present: 0, total: 0, target: 75 }];
+
+      const save = () => {
+        writeJSON(STORE_KEYS.attendanceSubjects, subjects);
+        updateAttendanceDashboard();
+      };
+
+      const draw = () => {
+        const totP = subjects.reduce((a, s) => a + clampNum(s.present, 0, null, 0), 0);
+        const totC = subjects.reduce((a, s) => a + clampNum(s.total, 0, null, 0), 0);
+        const overall = totC > 0 ? (totP / totC) * 100 : 0;
+
+        modalBody.innerHTML = `
+          <div class="result-box">
+            <div class="result-big">${totC > 0 ? overall.toFixed(1) + "%" : "--%"}</div>
+            <div class="result-sub">Overall: <strong>${totP}</strong> / <strong>${totC}</strong> classes attended</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="att-header-row">
+              <span>Subject</span><span>Attended</span><span>Total</span><span>Target %</span><span></span>
+            </div>
+            ${subjects.map((s, i) => {
+              const p = clampNum(s.present, 0, null, 0);
+              const t = clampNum(s.total, 0, null, 0);
+              const rawTarget = s.target === "" || s.target == null ? 75 : Number(s.target);
+              const targetPct = clampNum(rawTarget, 1, 100, 75);
+              const req = targetPct / 100;
+              const pct = t > 0 ? (p / t) * 100 : 0;
+              let hint = "No classes yet";
+              if (t > 0 && p > t) {
+                hint = "Attended cannot exceed Total";
+              } else if (t > 0 && p / t + 1e-9 >= req) {
+                const canBunk = Math.floor((p / req) - t + 1e-9);
+                hint = canBunk > 0 ? `Safe: can bunk ${canBunk} more` : "Right on the border";
+              } else if (t > 0 && targetPct === 100) {
+                hint = "100% is no longer reachable";
+              } else if (t > 0) {
+                const need = Math.ceil((req * t - p) / (1 - req) - 1e-9);
+                hint = `Need ${need} consecutive classes`;
+              }
+              return `
+                <div class="sub-card" style="padding:10px;">
+                  <div class="att-row">
+                    <div class="att-field-wrap">
+                      <span class="mobile-lbl">Subject</span>
+                      <input class="form-input" value="${esc(s.name)}" data-i="${i}" data-k="name" placeholder="Subject name" aria-label="Subject name" />
+                    </div>
+                    <div class="att-field-wrap">
+                      <span class="mobile-lbl">Attended</span>
+                      <input class="form-input" type="number" min="0" value="${p}" data-i="${i}" data-k="present" aria-label="Attended classes" />
+                    </div>
+                    <div class="att-field-wrap">
+                      <span class="mobile-lbl">Total</span>
+                      <input class="form-input" type="number" min="0" value="${t}" data-i="${i}" data-k="total" aria-label="Total classes" />
+                    </div>
+                    <div class="att-field-wrap">
+                      <span class="mobile-lbl">Target %</span>
+                      <input class="form-input" type="number" min="1" max="100" value="${targetPct}" data-i="${i}" data-k="target" aria-label="Target percentage" />
+                    </div>
+                    <button class="todo-del" type="button" data-del="${i}" aria-label="Remove subject ${esc(s.name)}">&times;</button>
+                  </div>
+                  <div class="att-meta-row">
+                    <span>${t > 0 ? pct.toFixed(1) + "%" : "--%"} (${esc(hint)})</span>
+                    <div class="att-btn-group">
+                      <button class="btn-mini" type="button" data-inc="${i}" data-type="present">+ Present</button>
+                      <button class="btn-mini" type="button" data-inc="${i}" data-type="absent">+ Absent</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <button class="btn-sec" type="button" id="addAttSubBtn">+ Add Subject</button>
+        `;
+
+        modalBody.querySelectorAll("[data-k]").forEach(el => {
+          el.addEventListener("change", () => {
+            const idx = Number(el.dataset.i);
+            const k = el.dataset.k;
+            if (k === "name") subjects[idx].name = el.value;
+            else if (k === "target") subjects[idx].target = clampNum(el.value, 1, 100, 75);
+            else subjects[idx][k] = clampNum(el.value, 0, null, 0);
+            save(); draw();
+          });
+        });
+        modalBody.querySelectorAll("[data-inc]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const i = Number(btn.dataset.inc);
+            subjects[i].total = clampNum(subjects[i].total, 0, null, 0) + 1;
+            if (btn.dataset.type === "present") subjects[i].present = clampNum(subjects[i].present, 0, null, 0) + 1;
+            save(); draw();
+          });
+        });
+        modalBody.querySelectorAll("[data-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            subjects.splice(Number(btn.dataset.del), 1);
+            save(); draw();
+          });
+        });
+        document.getElementById("addAttSubBtn").addEventListener("click", () => {
+          subjects.push({ name: `Subject ${subjects.length + 1}`, present: 0, total: 0, target: 75 });
+          save(); draw();
+        });
+      };
+      draw();
+    }
+
+    // 2. Resume & Biodata Generator (Omits empty sections on print)
+    function renderResumeTool() {
+      const def = {
+        name: profile.name || "",
+        role: [profile.course, profile.year].filter(Boolean).join(" • "),
+        email: "", phone: "", links: "",
+        education: "", experience: "", skills: "", projects: ""
+      };
+      const savedResume = readJSON(STORE_KEYS.resume, {});
+      let r = Object.assign(def, savedResume && typeof savedResume === "object" && !Array.isArray(savedResume) ? savedResume : {});
+      const save = () => writeJSON(STORE_KEYS.resume, r);
+
+      modalBody.innerHTML = `
+        <div class="resume-split">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="grid-2">
+              <div class="field"><label for="rName">Full Name</label><input class="form-input" id="rName" data-r="name" value="${esc(r.name)}" /></div>
+              <div class="field"><label for="rRole">Headline / Degree</label><input class="form-input" id="rRole" data-r="role" value="${esc(r.role)}" placeholder="e.g., 3rd Year B.Tech CSE" /></div>
+              <div class="field"><label for="rEmail">Email</label><input class="form-input" id="rEmail" data-r="email" value="${esc(r.email)}" placeholder="you@email.com" /></div>
+              <div class="field"><label for="rPhone">Phone</label><input class="form-input" id="rPhone" data-r="phone" value="${esc(r.phone)}" placeholder="+91 ..." /></div>
+            </div>
+            <div class="field"><label for="rLinks">Links (LinkedIn / GitHub / Portfolio)</label><input class="form-input" id="rLinks" data-r="links" value="${esc(r.links)}" placeholder="github.com/you | linkedin.com/in/you" /></div>
+            <div class="field"><label for="rEdu">Education (one entry per line)</label><textarea class="form-textarea" id="rEdu" data-r="education" placeholder="University Name — Degree (Year–Year) | CGPA: 8.5">${esc(r.education)}</textarea></div>
+            <div class="field"><label for="rSkills">Skills (comma-separated)</label><input class="form-input" id="rSkills" data-r="skills" value="${esc(r.skills)}" placeholder="Python, SQL, Excel, Communication" /></div>
+            <div class="field"><label for="rExp">Internships / Experience (one per line)</label><textarea class="form-textarea" id="rExp" data-r="experience" placeholder="Role @ Company (Dates) — Key impact">${esc(r.experience)}</textarea></div>
+            <div class="field"><label for="rProj">Projects / Achievements (one per line)</label><textarea class="form-textarea" id="rProj" data-r="projects" placeholder="Project Name — Tech used & result">${esc(r.projects)}</textarea></div>
+            <button class="tool-btn" type="button" id="rPrintBtn">&#128424;&#65039; Print / Save as PDF</button>
+          </div>
+          <div class="resume-preview" id="resumePrintArea"></div>
+        </div>
+      `;
+
+      const updatePreview = () => {
+        const preview = document.getElementById("resumePrintArea");
+        const chips = (r.skills || "").split(",").map(s => s.trim()).filter(Boolean)
+          .map(s => `<span class="rp-chip">${esc(s)}</span>`).join("");
+        const buildSection = (heading, txt) => {
+          const lines = (txt || "").split("\n").map(l => l.trim()).filter(Boolean);
+          return lines.length ? `<h2>${heading}</h2><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+        };
+        const meta = [r.email, r.phone, r.links].filter(Boolean).map(esc).join(" | ");
+        const skillsHtml = chips ? `<h2>Skills</h2><div>${chips}</div>` : "";
+        preview.innerHTML = `
+          <h1>${esc(r.name || "Your Name")}</h1>
+          ${r.role ? `<div class="rp-role">${esc(r.role)}</div>` : ""}
+          ${meta ? `<div class="rp-meta">${meta}</div>` : ""}
+          ${buildSection("Education", r.education)}
+          ${skillsHtml}
+          ${buildSection("Experience &amp; Internships", r.experience)}
+          ${buildSection("Projects &amp; Achievements", r.projects)}
+        `;
+      };
+
+      modalBody.querySelectorAll("[data-r]").forEach(el => {
+        el.addEventListener("input", () => {
+          r[el.dataset.r] = el.value;
+          save();
+          updatePreview();
+        });
+      });
+      document.getElementById("rPrintBtn").addEventListener("click", () => {
+        document.body.classList.add("printing-resume");
+        window.addEventListener("afterprint", () => {
+          document.body.classList.remove("printing-resume");
+        }, { once: true });
+        window.print();
+      });
+      updatePreview();
+    }
+
+    // 3. Multi-Semester SGPA & CGPA Calculator (Clamped inputs + delete confirmation)
+    function renderSgpaTool() {
+      let rawSem = readJSON(STORE_KEYS.semesters, []);
+      let semesters = Array.isArray(rawSem) && rawSem.length
+        ? rawSem
+        : [{ name: "Semester 1", subjects: [{ name: "Subject 1", credits: 4, grade: 8 }] }];
+      let activeSem = 0;
+      let mult = clampNum(localStorage.getItem(STORE_KEYS.cgpaMult), 0.1, 20, 9.5);
+
+      const save = () => {
+        writeJSON(STORE_KEYS.semesters, semesters);
+        safeSet(STORE_KEYS.cgpaMult, String(mult));
+      };
+
+      const draw = () => {
+        if (activeSem >= semesters.length) activeSem = Math.max(0, semesters.length - 1);
+        const sem = semesters[activeSem];
+        let totalAllCred = 0, totalAllPts = 0;
+        semesters.forEach(sm => {
+          (sm.subjects || []).forEach(s => {
+            const c = clampNum(s.credits, 0, 30, 0);
+            const g = clampNum(s.grade, 0, 10, 0);
+            totalAllCred += c;
+            totalAllPts += c * g;
+          });
+        });
+        const cgpa = totalAllCred ? totalAllPts / totalAllCred : 0;
+
+        const semCred = (sem.subjects || []).reduce((a, s) => a + clampNum(s.credits, 0, 30, 0), 0);
+        const semPts = (sem.subjects || []).reduce((a, s) => a + clampNum(s.credits, 0, 30, 0) * clampNum(s.grade, 0, 10, 0), 0);
+        const sgpa = semCred ? semPts / semCred : 0;
+
+        modalBody.innerHTML = `
+          <div class="result-box">
+            <div class="result-big">${cgpa.toFixed(2)} CGPA</div>
+            <div class="result-sub">
+              Current Tab SGPA: <strong>${sgpa.toFixed(2)}</strong> &bull;
+              Total Credits: <strong>${totalAllCred}</strong> &bull;
+              Approx % (×${mult}): <strong>${(cgpa * mult).toFixed(1)}%</strong>
+            </div>
+          </div>
+
+          <div class="tabs">
+            ${semesters.map((sm, i) => `<button class="tab-btn ${i === activeSem ? "active" : ""}" type="button" data-sem="${i}">${esc(sm.name)}</button>`).join("")}
+            <button class="tab-btn" type="button" id="addSemBtn">+ Semester</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input class="form-input" id="semNameEdit" value="${esc(sem.name)}" style="max-width:180px;" aria-label="Semester name" />
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-muted);flex-wrap:wrap;">
+              <label for="cgpaMultInput">CGPA → % Multiplier</label>
+              <input class="form-input" id="cgpaMultInput" type="number" min="0.1" max="20" step="0.1" value="${mult}" style="width:74px;" />
+              ${semesters.length > 1 ? `<button class="btn-sec btn-danger" type="button" id="delSemBtn">Delete Sem</button>` : ""}
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${(sem.subjects || []).map((s, i) => `
+              <div class="row-item">
+                <input class="form-input" value="${esc(s.name)}" placeholder="Subject" data-i="${i}" data-k="name" aria-label="Subject name" />
+                <input class="form-input" type="number" min="0" max="30" step="0.5" value="${clampNum(s.credits, 0, 30, 0)}" placeholder="Credits" data-i="${i}" data-k="credits" aria-label="Credits" />
+                <select class="form-select" data-i="${i}" data-k="grade" aria-label="Grade points">
+                  ${[10,9,8,7,6,5,4,0].map(g => `<option value="${g}" ${Number(s.grade) === g ? "selected" : ""}>${g} pts</option>`).join("")}
+                </select>
+                <button class="todo-del" type="button" data-del="${i}" aria-label="Remove subject ${esc(s.name)}">&times;</button>
+              </div>
+            `).join("")}
+          </div>
+          <button class="btn-sec" type="button" id="addSubBtn">+ Add Subject to ${esc(sem.name)}</button>
+        `;
+
+        modalBody.querySelectorAll("[data-sem]").forEach(btn => {
+          btn.addEventListener("click", () => { activeSem = parseInt(btn.dataset.sem, 10); draw(); });
+        });
+        document.getElementById("addSemBtn").addEventListener("click", () => {
+          semesters.push({ name: `Semester ${semesters.length + 1}`, subjects: [{ name: "Subject 1", credits: 3, grade: 8 }] });
+          activeSem = semesters.length - 1;
+          save(); draw();
+        });
+        document.getElementById("semNameEdit").addEventListener("change", (e) => {
+          semesters[activeSem].name = e.target.value.trim() || `Semester ${activeSem + 1}`;
+          save(); draw();
+        });
+        document.getElementById("cgpaMultInput").addEventListener("change", (e) => {
+          mult = clampNum(e.target.value, 0.1, 20, 9.5);
+          save(); draw();
+        });
+        const delSemBtn = document.getElementById("delSemBtn");
+        if (delSemBtn) {
+          delSemBtn.addEventListener("click", () => {
+            if (!confirm(`Delete "${semesters[activeSem].name}" and all its subjects?`)) return;
+            semesters.splice(activeSem, 1);
+            activeSem = Math.max(0, activeSem - 1);
+            save(); draw();
+          });
+        }
+        modalBody.querySelectorAll("[data-k]").forEach(el => {
+          el.addEventListener("change", () => {
+            const idx = Number(el.dataset.i);
+            const k = el.dataset.k;
+            if (k === "name") semesters[activeSem].subjects[idx].name = el.value;
+            else if (k === "credits") semesters[activeSem].subjects[idx].credits = clampNum(el.value, 0, 30, 0);
+            else semesters[activeSem].subjects[idx].grade = clampNum(el.value, 0, 10, 0);
+            save(); draw();
+          });
+        });
+        modalBody.querySelectorAll("[data-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            semesters[activeSem].subjects.splice(Number(btn.dataset.del), 1);
+            save(); draw();
+          });
+        });
+        document.getElementById("addSubBtn").addEventListener("click", () => {
+          semesters[activeSem].subjects.push({ name: `Subject ${sem.subjects.length + 1}`, credits: 3, grade: 8 });
+          save(); draw();
+        });
+      };
+      draw();
+    }
+
+    // 4. Subject-Grouped Syllabus Tracker (Preserves typed drafts + Enter key submit)
+    function renderSyllabusTool() {
+      let rawGroups = readJSON(STORE_KEYS.syllabusGroups, []);
+      let groups = Array.isArray(rawGroups) && rawGroups.length
+        ? rawGroups
+        : [{ subject: "General Subject", units: [{ text: "Unit 1: Fundamentals", done: false }] }];
+      const save = () => writeJSON(STORE_KEYS.syllabusGroups, groups);
+
+      const draw = () => {
+        // Save half-typed input drafts before re-rendering
+        const subDraft = document.getElementById("newSylSubInput")?.value || "";
+        const unitDrafts = {};
+        groups.forEach((_, gi) => {
+          const el = document.getElementById(`unitInput-${gi}`);
+          if (el) unitDrafts[gi] = el.value;
+        });
+
+        const allUnits = groups.flatMap(g => g.units || []);
+        const done = allUnits.filter(u => u.done).length;
+        const pct = allUnits.length ? Math.round((done / allUnits.length) * 100) : 0;
+
+        modalBody.innerHTML = `
+          <div class="result-box">
+            <div class="result-big">${pct}%</div>
+            <div class="result-sub">${done} of ${allUnits.length} units completed across ${groups.length} subject(s)</div>
+          </div>
+          <form class="todo-form" id="addSylSubForm" style="margin-bottom:0;">
+            <input class="todo-input" id="newSylSubInput" placeholder="Add a new subject group..." value="${esc(subDraft)}" aria-label="New subject group" />
+            <button class="todo-add-btn" type="submit">+ Subject</button>
+          </form>
+          ${groups.map((g, gi) => {
+            const units = Array.isArray(g.units) ? g.units : [];
+            const gDone = units.filter(u => u.done).length;
+            const gPct = units.length ? Math.round((gDone / units.length) * 100) : 0;
+            return `
+              <div class="sub-card">
+                <div class="sub-card-head">
+                  <div class="sub-card-title">${esc(g.subject)} <span style="font-size:0.78rem;color:var(--accent);">(${gPct}%)</span></div>
+                  <button class="btn-mini btn-danger" type="button" data-delsub="${gi}">Remove Subject</button>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${gPct}%;"></div></div>
+                <form class="todo-form" data-addunitform="${gi}" style="margin-bottom:0;">
+                  <input class="form-input" style="flex:1;" id="unitInput-${gi}" placeholder="Add unit / chapter..." value="${esc(unitDrafts[gi] || "")}" aria-label="Add unit to ${esc(g.subject)}" />
+                  <button class="btn-sec" type="submit">Add</button>
+                </form>
+                <ul class="todo-list">
+                  ${units.length ? units.map((u, ui) => `
+                    <li class="todo-item ${u.done ? "done" : ""}">
+                      <input type="checkbox" ${u.done ? "checked" : ""} data-cb="${gi}:${ui}" aria-label="Toggle ${esc(u.text)}" />
+                      <span class="todo-text">${esc(u.text)}</span>
+                      <button class="todo-del" type="button" data-delu="${gi}:${ui}" aria-label="Delete ${esc(u.text)}">&times;</button>
+                    </li>
+                  `).join("") : `<li class="empty-state" style="padding:6px 0;">No units yet</li>`}
+                </ul>
+              </div>
+            `;
+          }).join("")}
+        `;
+
+        document.getElementById("addSylSubForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById("newSylSubInput");
+          const val = input.value.trim();
+          if (!val) return;
+          groups.push({ subject: val, units: [] });
+          input.value = "";
+          save(); draw();
+        });
+        modalBody.querySelectorAll("[data-delsub]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const gi = parseInt(btn.dataset.delsub, 10);
+            if (!confirm(`Remove "${groups[gi].subject}" and all its units?`)) return;
+            groups.splice(gi, 1);
+            save(); draw();
+          });
+        });
+        modalBody.querySelectorAll("[data-addunitform]").forEach(form => {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const gi = parseInt(form.dataset.addunitform, 10);
+            const input = document.getElementById(`unitInput-${gi}`);
+            const val = input.value.trim();
+            if (!val) return;
+            if (!Array.isArray(groups[gi].units)) groups[gi].units = [];
+            groups[gi].units.push({ text: val, done: false });
+            input.value = "";
+            save(); draw();
+          });
+        });
+        modalBody.querySelectorAll("[data-cb]").forEach(cb => {
+          cb.addEventListener("change", () => {
+            const [gi, ui] = cb.dataset.cb.split(":").map(Number);
+            groups[gi].units[ui].done = cb.checked;
+            save(); draw();
+          });
+        });
+        modalBody.querySelectorAll("[data-delu]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [gi, ui] = btn.dataset.delu.split(":").map(Number);
+            groups[gi].units.splice(ui, 1);
+            save(); draw();
+          });
+        });
+      };
+      draw();
+    }
+
+    // 5. Offline Image Compressor (White BG fill, exact integer loop, error handling, failure warning)
+    function renderCompressorTool() {
+      modalBody.innerHTML = `
+        <div class="field"><label for="imgFile">Select Image (JPG / PNG / WebP)</label><input class="form-input" type="file" id="imgFile" accept="image/*" /></div>
+        <div class="field">
+          <label>Quick Target Size Presets (Auto-fits JPG quality)</label>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn-sec" type="button" data-targetkb="50">Under 50 KB</button>
+            <button class="btn-sec" type="button" data-targetkb="100">Under 100 KB</button>
+            <button class="btn-sec" type="button" data-targetkb="200">Under 200 KB</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="imgQuality">Manual Quality: <span id="qVal">65</span>%</label>
+          <input type="range" id="imgQuality" min="10" max="95" value="65" style="accent-color:#6366f1;" />
+        </div>
+        <button class="tool-btn" type="button" id="compressBtn">Compress with Manual Quality</button>
+        <div id="compResult"></div>
+      `;
+
+      const qSlider = document.getElementById("imgQuality");
+      qSlider.addEventListener("input", () => document.getElementById("qVal").textContent = qSlider.value);
+
+      const kbOf = (dataUrl) => (Math.round((dataUrl.split(",")[1].length * 3) / 4) / 1024);
+
+      const paintWhiteAndDraw = (canvas, img) => {
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+
+      const process = (targetKB = null) => {
+        const resEl = document.getElementById("compResult");
+        const file = document.getElementById("imgFile").files[0];
+        if (!file) {
+          resEl.innerHTML = `<div class="result-sub">Please select an image first.</div>`;
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => {
+          resEl.innerHTML = `<div class="warn-banner">Could not read the selected file.</div>`;
+        };
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => {
+            resEl.innerHTML = `<div class="warn-banner">Unsupported or corrupted image file. Please choose a valid JPG, PNG, or WebP.</div>`;
+          };
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let dataUrl = "";
+            let usedQ = parseInt(qSlider.value, 10) / 100;
+            let found = true;
+
+            if (targetKB) {
+              found = false;
+              for (const wLimit of [1200, 900, 700, 500]) {
+                const scale = img.width > wLimit ? wLimit / img.width : 1;
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                paintWhiteAndDraw(canvas, img);
+                for (let qInt = 90; qInt >= 10; qInt -= 5) {
+                  const q = qInt / 100;
+                  dataUrl = canvas.toDataURL("image/jpeg", q);
+                  usedQ = q;
+                  if (kbOf(dataUrl) <= targetKB) { found = true; break; }
+                }
+                if (found) break;
+              }
+            } else {
+              canvas.width = img.width;
+              canvas.height = img.height;
+              paintWhiteAndDraw(canvas, img);
+              dataUrl = canvas.toDataURL("image/jpeg", usedQ);
+            }
+
+            const origKB = file.size / 1024;
+            const newKB = kbOf(dataUrl);
+            const safeName = esc(file.name.replace(/\.[^.]+$/, ""));
+            const warnHtml = (targetKB && !found)
+              ? `<div class="warn-banner">Could not fit under ${targetKB} KB even at 500px / 10% quality (result: ${newKB.toFixed(1)} KB). Try cropping the image first.</div>`
+              : (newKB > origKB ? `<div class="warn-banner">Note: Re-encoded JPG (${newKB.toFixed(1)} KB) is larger than the original (${origKB.toFixed(1)} KB). Lower the quality slider if needed.</div>` : "");
+
+            resEl.innerHTML = `
+              <div class="result-box">
+                ${warnHtml}
+                <div class="result-sub">
+                  Original: <strong>${origKB.toFixed(1)} KB</strong> &#8594; Compressed: <strong>${newKB.toFixed(1)} KB</strong>
+                  (Quality: ${Math.round(usedQ * 100)}%, ${canvas.width}&times;${canvas.height}px)
+                </div>
+                <img src="${dataUrl}" alt="Compressed preview" style="max-width:100%;max-height:200px;border-radius:10px;margin:12px 0;" />
+                <br/>
+                <a class="tool-btn" href="${dataUrl}" download="compressed-${safeName}.jpg">&#11015;&#65039; Download JPG</a>
+              </div>
+            `;
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById("compressBtn").addEventListener("click", () => process(null));
+      modalBody.querySelectorAll("[data-targetkb]").forEach(btn => {
+        btn.addEventListener("click", () => process(parseInt(btn.dataset.targetkb, 10)));
+      });
+    }
+
+    // 6. Drift-Free Persistent Pomodoro Study Timer
+    function renderPomodoroTool() {
+      modalBody.innerHTML = `
+        <div class="btn-row">
+          <button class="btn-sec" type="button" id="modeFocus">Focus (25m)</button>
+          <button class="btn-sec" type="button" id="modeDeep">Deep Work (50m)</button>
+          <button class="btn-sec" type="button" id="modeBreak">Break (5m)</button>
+        </div>
+        <div class="timer-display" id="pomoTime">${formatTime(pomoState.timeLeft)}</div>
+        <div style="text-align:center;font-size:0.84rem;color:var(--text-muted);" id="pomoModeLabel">${esc(pomoState.mode)}</div>
+        <div class="btn-row">
+          <button class="tool-btn" type="button" id="pomoStart">Start</button>
+          <button class="btn-sec" type="button" id="pomoPause">Pause</button>
+          <button class="btn-sec" type="button" id="pomoReset">Reset</button>
+        </div>
+        <div style="text-align:center;font-size:0.78rem;color:var(--text-muted);">
+          Tip: You can close this modal or refresh the page—the timer stays synced in real time.
+        </div>
+      `;
+      document.getElementById("modeFocus").addEventListener("click", () => setPomodoroMode("Focus", 25));
+      document.getElementById("modeDeep").addEventListener("click", () => setPomodoroMode("Deep Work", 50));
+      document.getElementById("modeBreak").addEventListener("click", () => setPomodoroMode("Break", 5));
+      document.getElementById("pomoStart").addEventListener("click", startPomodoro);
+      document.getElementById("pomoPause").addEventListener("click", pausePomodoro);
+      document.getElementById("pomoReset").addEventListener("click", () => {
+        pausePomodoro();
+        pomoState.timeLeft = pomoState.duration;
+        persistPomo();
+        syncPomodoroUI();
+      });
+      syncPomodoroUI();
+    }
+  </script>
+</body>
+</html>
